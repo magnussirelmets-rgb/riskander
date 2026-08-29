@@ -1,10 +1,11 @@
 import { REGIONS, ROLES } from "./content";
-import type {
-  CreateGameInput,
-  GameState,
-  MarketCondition,
-  RandomSource,
-  RoleId,
+import {
+  boundedTrack,
+  type CreateGameInput,
+  type GameState,
+  type MarketCondition,
+  type RandomSource,
+  type RoleId,
 } from "./types";
 
 const MARKET_CONDITIONS: readonly MarketCondition[] = ["invoice-14", "prepay-50", "prepay-100"];
@@ -31,8 +32,8 @@ export function createGame(input: CreateGameInput, random: RandomSource = system
         id: `player-${index + 1}`,
         name: name.trim(),
         roleId: role.id,
-        creditLimit: BASE_CREDIT_LIMIT + role.creditModifier,
-        creditUsed: 0,
+        creditLimit: boundedTrack(BASE_CREDIT_LIMIT + role.creditModifier),
+        creditUsed: boundedTrack(0),
         invoiceTotal: BASE_INVOICE_TOTAL,
         invoicePaid: 0,
         promises: 0,
@@ -47,10 +48,10 @@ export function createGame(input: CreateGameInput, random: RandomSource = system
       name: region.name,
       marketCondition: drawMarketCondition(random),
       contractorModifier: region.contractorModifier,
-      trust: region.startingTrust,
+      trust: boundedTrack(region.startingTrust),
     })),
     projects: [],
-    sharedDebt: { suppliers: 20, state: 20 },
+    sharedDebt: { suppliers: boundedTrack(20), state: boundedTrack(20) },
     phase: "turn-start",
     log: [{ kind: "game-created", message: "RISKanderi mäng algas." }],
     lastCompleteTurn: null,

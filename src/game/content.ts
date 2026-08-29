@@ -20,7 +20,7 @@ export type ProjectDefinition = {
   readonly id: string;
   readonly regionId: RegionId;
   readonly name: string;
-  readonly requiredRoleIds: RoleId[];
+  readonly requiredRoleIds: readonly RoleId[];
 };
 
 export const REGIONS: readonly RegionDefinition[] = [

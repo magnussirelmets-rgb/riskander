@@ -15,8 +15,18 @@ export type GamePhase =
 
 export type MarketCondition = "invoice-14" | "prepay-50" | "prepay-100";
 
-/** A game track is always clamped to the inclusive range from 0 through 100. */
-export type BoundedTrack = number;
+declare const boundedTrackBrand: unique symbol;
+
+/** A game track that has been validated as a finite number from 0 through 100. */
+export type BoundedTrack = number & { readonly [boundedTrackBrand]: "BoundedTrack" };
+
+export function boundedTrack(value: number): BoundedTrack {
+  if (!Number.isFinite(value) || value < 0 || value > 100) {
+    throw new RangeError("Bounded tracks must be finite numbers from 0 through 100.");
+  }
+
+  return value as BoundedTrack;
+}
 
 export type PlayerState = {
   readonly id: string;
@@ -43,7 +53,7 @@ export type RegionState = {
 
 export type ProjectState = {
   readonly id: string;
-  regionId: RegionId;
+  readonly regionId: RegionId;
   name: string;
   requiredRoleIds: RoleId[];
   progress: BoundedTrack;
