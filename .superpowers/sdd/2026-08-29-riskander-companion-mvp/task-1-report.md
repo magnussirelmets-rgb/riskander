@@ -91,7 +91,7 @@ port-binding restriction.
 
 ## Commit
 
-Pending the final commit after takeover verification.
+Task 1 was committed as `a0644cf` (`feat: scaffold RISKander companion`).
 
 ## Self-review findings
 
@@ -105,3 +105,18 @@ Pending the final commit after takeover verification.
 ## Concerns
 
 - The default Turbopack production build cannot finish in this sandbox because it is denied permission to bind a local port while processing CSS. Focused and full tests, lint, and the webpack production build pass.
+
+## Fix Round 1
+
+Files updated:
+
+- `package.json` — declares Node.js `>=20.9.0` in `engines`.
+- This report — corrects the Task 1 handoff status and records the review verification.
+
+Commands and outcomes:
+
+- `npm run test:run -- src/components/parody-notice.test.tsx` — passed: 1 test
+  file and 1 test passed.
+- `npm run lint` — passed: ESLint exited successfully with no output.
+- `npx next build --webpack` — passed: Next.js 16.3.3 compiled successfully,
+  completed TypeScript checking, and generated all 3 static pages.
