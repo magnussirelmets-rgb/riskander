@@ -171,7 +171,7 @@ function rollReturn(state: GameState, playerId: string, die: DieValue): GameStat
 }
 
 function escape(state: GameState, playerId: string): GameState {
-  if (state.phase !== "escaped") return warning(state, "Pääsemist saab kinnitada ainult pääsemisfaasis.");
+  if (state.phase !== "turn-end") return warning(state, "Pääsemist saab kinnitada ainult käigu lõpus.");
   const player = state.players.find((candidate) => candidate.id === playerId);
   if (!player || player.escaped || player.invoicePaid < player.invoiceTotal || player.creditUsed !== 0) {
     return warning(state, "Pääsemiseks peab põhiarve olema tasutud ja tarnijakrediit taastatud.");

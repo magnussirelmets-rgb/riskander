@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { activePlayer, criticalityFixture, escapeFixture, escapedPlayer, gameAtEvent, gameFixture, paymentWindowFixture, stoppedContractorFixture } from "@/test/fixtures";
+import { activePlayer, criticalityFixture, escapedPlayer, gameAtEvent, gameFixture, paymentWindowFixture, stoppedContractorFixture } from "@/test/fixtures";
 import { boundedTrack } from "./types";
 import { allocateOnePayment, gameReducer, returnThreshold } from "./reducer";
 
@@ -39,11 +39,36 @@ it("allocates one payment target per ordinary window", () => {
   expect(next.phase).toBe("turn-end");
 });
 
-it("locks an escaped player out of future obligations", () => {
-  const fixture = escapeFixture();
-  const next = gameReducer(fixture, { type: "ESCAPE_PLAYER", playerId: fixture.players[0]!.id });
+it("escapes after the final ordinary payment restores invoice and credit", () => {
+  const fixture = paymentWindowFixture({
+    players: [
+      activePlayer({ invoicePaid: 49_000, creditUsed: boundedTrack(1) }),
+      activePlayer({ id: "player-2" }),
+    ],
+  });
+  const paid = gameReducer(fixture, {
+    type: "ALLOCATE_PAYMENT",
+    target: { kind: "player", playerId: "player-1", amount: 1_000 },
+  });
+  const next = gameReducer(paid, { type: "ESCAPE_PLAYER", playerId: "player-1" });
 
+  expect(paid.phase).toBe("turn-end");
   expect(next.players[0]).toMatchObject({ escaped: true, place: 1, creditLocked: true });
+  expect(next.phase).toBe("turn-end");
+});
+
+it("completes when the final player escapes at turn end", () => {
+  const fixture = gameFixture({
+    players: [
+      activePlayer({ invoicePaid: 50_000, creditUsed: boundedTrack(0) }),
+      escapedPlayer({ id: "player-2", place: 1 }),
+    ],
+    phase: "turn-end",
+  });
+  const next = gameReducer(fixture, { type: "ESCAPE_PLAYER", playerId: "player-1" });
+
+  expect(next.players[0]).toMatchObject({ escaped: true, place: 2, creditLocked: true });
+  expect(next.phase).toBe("complete");
 });
 
 it("leaves game data intact and appends one warning for an illegal action", () => {
@@ -76,8 +101,9 @@ it("clamps risk effects before creating bounded tracks", () => {
 });
 
 it("cannot escape before the full invoice is paid", () => {
-  const fixture = escapeFixture({
+  const fixture = gameFixture({
     players: [activePlayer({ invoicePaid: 49_999, creditUsed: boundedTrack(0) }), activePlayer({ id: "player-2" })],
+    phase: "turn-end",
   });
   const next = gameReducer(fixture, { type: "ESCAPE_PLAYER", playerId: "player-1" });
 
@@ -86,8 +112,9 @@ it("cannot escape before the full invoice is paid", () => {
 });
 
 it("cannot escape before credit is restored", () => {
-  const fixture = escapeFixture({
+  const fixture = gameFixture({
     players: [activePlayer({ invoicePaid: 50_000, creditUsed: boundedTrack(1) }), activePlayer({ id: "player-2" })],
+    phase: "turn-end",
   });
   const next = gameReducer(fixture, { type: "ESCAPE_PLAYER", playerId: "player-1" });
 
