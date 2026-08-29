@@ -1,0 +1,113 @@
+export type RegionId = "west" | "north" | "south" | "east";
+
+export type RoleId = "ventilation" | "pipes" | "automation" | "supplier";
+
+export type GamePhase =
+  | "turn-start"
+  | "move"
+  | "event"
+  | "criticality-roll"
+  | "payment-window"
+  | "turn-end"
+  | "escaped"
+  | "bankruptcy"
+  | "complete";
+
+export type MarketCondition = "invoice-14" | "prepay-50" | "prepay-100";
+
+/** A game track is always clamped to the inclusive range from 0 through 100. */
+export type BoundedTrack = number;
+
+export type PlayerState = {
+  readonly id: string;
+  name: string;
+  roleId: RoleId;
+  creditLimit: BoundedTrack;
+  creditUsed: BoundedTrack;
+  invoiceTotal: number;
+  invoicePaid: number;
+  promises: 0 | 1 | 2 | 3;
+  escaped: boolean;
+  place: number | null;
+  creditLocked: boolean;
+  stopped: boolean;
+};
+
+export type RegionState = {
+  readonly id: RegionId;
+  name: string;
+  marketCondition: MarketCondition;
+  contractorModifier: number;
+  trust: BoundedTrack;
+};
+
+export type ProjectState = {
+  readonly id: string;
+  regionId: RegionId;
+  name: string;
+  requiredRoleIds: RoleId[];
+  progress: BoundedTrack;
+  paymentAvailable: number;
+  active: boolean;
+};
+
+export type SharedDebt = {
+  suppliers: BoundedTrack;
+  state: BoundedTrack;
+};
+
+export type GameLogKind =
+  | "game-created"
+  | "turn-started"
+  | "moved"
+  | "project-opened"
+  | "risk-resolved"
+  | "payment-allocated"
+  | "promises-added"
+  | "return-rolled"
+  | "fresh-contractor"
+  | "player-escaped"
+  | "turn-ended"
+  | "rule-warning";
+
+export type GameLogEntry = {
+  readonly kind: GameLogKind;
+  readonly message: string;
+};
+
+export type TurnSnapshot = {
+  readonly round: number;
+  readonly activePlayerIndex: number;
+  readonly players: PlayerState[];
+  readonly regions: RegionState[];
+  readonly projects: ProjectState[];
+  readonly sharedDebt: SharedDebt;
+  readonly phase: GamePhase;
+  readonly log: GameLogEntry[];
+};
+
+export type GameState = {
+  readonly id: string;
+  round: number;
+  activePlayerIndex: number;
+  players: PlayerState[];
+  regions: RegionState[];
+  projects: ProjectState[];
+  sharedDebt: SharedDebt;
+  phase: GamePhase;
+  log: GameLogEntry[];
+  lastCompleteTurn: TurnSnapshot | null;
+};
+
+export type CreateGameInput = {
+  playerNames: string[];
+  roleIds: RoleId[];
+};
+
+export type RandomSource = {
+  int(min: number, max: number): number;
+};
+
+export type PaymentTarget =
+  | { kind: "player"; playerId: string; amount: number }
+  | { kind: "project"; projectId: string; amount: number };
