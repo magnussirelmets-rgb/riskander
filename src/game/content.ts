@@ -1,4 +1,4 @@
-import type { RegionId, RoleId } from "./types";
+import type { GamePhase, MarketCondition, RegionId, RoleId } from "./types";
 
 export const PARODY_NOTICE =
   "RISKander on satiiriline väljamõeldud projekt ega ole Recander OÜ ametlik mäng ega veebileht.";
@@ -63,3 +63,118 @@ export const PROJECTS: readonly ProjectDefinition[] = [
     requiredRoleIds: ["supplier"],
   },
 ];
+
+export type PhaseContent = {
+  readonly code: string;
+  readonly title: string;
+  readonly instruction: string;
+  readonly physicalInstruction: string;
+};
+
+export const PHASE_CONTENT: Record<GamePhase, PhaseContent> = {
+  "turn-start": {
+    code: "K-01",
+    title: "Anna käik üle",
+    instruction: "Kontrolli aktiivne mängija ja alusta uut protsessiringi.",
+    physicalInstruction: "Anna projektijuhi telefonimärk aktiivsele mängijale.",
+  },
+  move: {
+    code: "K-02",
+    title: "Liigu protsessirajal",
+    instruction: "Sisesta füüsilise liikumistäringu tulemus.",
+    physicalInstruction: "Veereta liikumistäringut ja liiguta oma nuppu sama arv ruute.",
+  },
+  event: {
+    code: "K-03",
+    title: "Lahenda protsessisündmus",
+    instruction: "Ava uus objekt või proovi peatunud töövõtja veel üheks päevaks platsile tuua.",
+    physicalInstruction: "Tõmba laualt sündmusele vastav objektikaart või liiguta lubadusemarkereid.",
+  },
+  "criticality-roll": {
+    code: "K-04",
+    title: "Tõesta makse kriitilisus",
+    instruction: "Sisesta sinise võimaluse ja punase riski täringu füüsilised tulemused.",
+    physicalInstruction: "Võta projektijuhi telefonimärk.",
+  },
+  "payment-window": {
+    code: "K-05",
+    title: "Suuna üks makse",
+    instruction: "Vali üks arve või aktiivse objekti ettemaks. Tavavoorus jätkub raha ühele kohustusele.",
+    physicalInstruction: "Liiguta maksemarker valitud arvele või objekti ettemaksu väljale.",
+  },
+  "turn-end": {
+    code: "K-06",
+    title: "Sulge käik",
+    instruction: "Kinnita võimalik pääsemine ja anna käik edasi.",
+    physicalInstruction: "Liiguta projektijuhi telefonimärk päripäeva järgmisele süsteemi jäänud mängijale.",
+  },
+  escaped: {
+    code: "E-01",
+    title: "Mängija pääses",
+    instruction: "Pääsenud mängija krediit on lukus ja talle uusi kohustusi ei lisata.",
+    physicalInstruction: "Pööra mängijalaud küljele „PÄÄSENUD” ja aseta märk „AINULT ETTEMAKS”.",
+  },
+  bankruptcy: {
+    code: "X-99",
+    title: "Pankrotivoor",
+    instruction: "Ühine kriitiline piir on täitunud. Enne pankrotivooru pääsenud säilitavad oma kohad.",
+    physicalInstruction: "Aseta süsteemi jäänud mängijalauad kaotuse küljele.",
+  },
+  complete: {
+    code: "E-99",
+    title: "Kõik on süsteemist väljas",
+    instruction: "Pääsemise järjekord määrab lõplikud kohad.",
+    physicalInstruction: "Järjesta mängijalauad pääsemiskoha järgi.",
+  },
+};
+
+export const MARKET_CONDITION_LABELS: Record<MarketCondition, string> = {
+  "invoice-14": "14 päeva arve",
+  "prepay-50": "50% ettemaks",
+  "prepay-100": "100% ettemaks",
+};
+
+export const BOARD_CONTENT = {
+  title: "Mäng on pooleli",
+  currentTurn: "Aktiivne protsess",
+  physicalAction: "Füüsilisel laual",
+  actionHeading: "Digitaalne juhis",
+  playersHeading: "Töövõtjad ja tarnijad",
+  activePlayer: "AKTIIVNE",
+  stoppedPlayer: "TÖÖ PEATUNUD",
+  escapedPlayer: "PÄÄSENUD",
+  invoice: "Põhiarve",
+  credit: "Tarnijakrediit",
+  promises: "Lubadusi",
+  regionsHeading: "Turupiirkonnad",
+  fictionalRegions: "Juhuslik väljamõeldud mänguseis — mitte päris turu kirjeldus.",
+  trust: "Usaldus",
+  projectsHeading: "Aktiivsed objektid",
+  noProjects: "Aktiivseid objekte ei ole.",
+  fixedRegion: "Fikseeritud piirkond",
+  progress: "Progress",
+  paymentAvailable: "Maksepott",
+  roles: "Vajalikud rollid",
+  economyHeading: "Süsteemi rõhk",
+  supplierDebt: "Tarnijate arved",
+  stateDebt: "Riigivõlg",
+  arrestLine: "arestijoon 80%",
+  movementLabel: "Liikumise tulemus",
+  confirmMovement: "Kinnita liikumine",
+  startTurn: "Alusta käiku",
+  openProject: "Ava objekt",
+  promiseCount: "lubaduste arv",
+  givePromises: "Anna lubadused",
+  returnDie: "tagasituleku täring",
+  confirmReturn: "Kinnita tagasitulek",
+  blueDie: "Sinine võimaluse täring",
+  redDie: "Punane riski täring",
+  confirmCriticality: "Kinnita kriitilisus",
+  paymentAmount: "Makse suurus: 10 000 €",
+  payPlayer: "Suuna makse",
+  payProject: "Suuna ettemaks",
+  escape: "pääseb süsteemist",
+  endTurn: "Lõpeta käik",
+  undoTurn: "Taasta käigu algus",
+  upcomingFreshContractor: "Fresh Contractor™ avaneb järgmises reeglietapis; selles vaates ei saa seda veel käivitada.",
+} as const;

@@ -1,0 +1,233 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { boundedTrack, type GameState } from "@/game/types";
+import {
+  activePlayer,
+  bankruptcyFixture,
+  criticalityFixture,
+  gameAtEvent,
+  gameFixture,
+  paymentWindowFixture,
+  stoppedContractorFixture,
+} from "@/test/fixtures";
+import { GameBoard } from "./game-board";
+
+function activeProject(): GameState["projects"][number] {
+  return {
+    id: "glass-office",
+    regionId: "west",
+    name: "Klaasmaja",
+    requiredRoleIds: ["ventilation"],
+    progress: boundedTrack(40),
+    paymentAvailable: 12_000,
+    active: true,
+  };
+}
+
+describe("guided instruction", () => {
+  it("shows the digital instruction and matching physical action", () => {
+    render(<GameBoard game={criticalityFixture()} dispatch={vi.fn()} />);
+
+    expect(screen.getByText("Tõesta makse kriitilisus")).toBeVisible();
+    expect(screen.getByText("Võta projektijuhi telefonimärk.")).toBeVisible();
+    expect(screen.getByText("Tarnijate arved")).toBeVisible();
+    expect(screen.getByText("Riigivõlg")).toBeVisible();
+  });
+
+  it("identifies the active player, round and all physical-table facts", () => {
+    render(
+      <GameBoard
+        game={criticalityFixture({ projects: [activeProject()] })}
+        dispatch={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Mäng on pooleli" })).toBeVisible();
+    expect(screen.getByText("1. voor")).toBeVisible();
+    expect(screen.getByText("Marta kord")).toBeVisible();
+    expect(screen.getAllByText("Ventilatsioonitöövõtja")).toHaveLength(2);
+    expect(screen.getByText("Joonas")).toBeVisible();
+    expect(screen.getAllByText("Lubadusi 0")).toHaveLength(2);
+    expect(screen.getByText("Klaasmaja")).toBeVisible();
+    expect(screen.getByText("Lääs", { selector: "dd" })).toBeVisible();
+    expect(screen.getAllByText("Lääs")).toHaveLength(2);
+    expect(screen.getAllByText("14 päeva arve")).toHaveLength(2);
+    expect(screen.getByText("50% ettemaks")).toBeVisible();
+    expect(screen.getByText("100% ettemaks")).toBeVisible();
+  });
+
+  it("renders debt levels with progress semantics and numeric values", () => {
+    render(
+      <GameBoard
+        game={criticalityFixture({
+          sharedDebt: { suppliers: boundedTrack(64), state: boundedTrack(79) },
+        })}
+        dispatch={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("progressbar", { name: "Tarnijate arved 64%" })).toHaveAttribute("aria-valuenow", "64");
+    expect(screen.getByRole("progressbar", { name: "Riigivõlg 79%" })).toHaveAttribute("aria-valuenow", "79");
+    expect(screen.getByText("64%")).toBeVisible();
+    expect(screen.getByText("79%")).toBeVisible();
+  });
+});
+
+describe("legal phase actions", () => {
+  it("dispatches exactly START_TURN from the turn start", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    render(<GameBoard game={gameFixture()} dispatch={dispatch} />);
+
+    await user.click(screen.getByRole("button", { name: "Alusta käiku" }));
+
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(dispatch).toHaveBeenCalledWith({ type: "START_TURN" });
+  });
+
+  it("dispatches the manually selected physical movement once", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    render(<GameBoard game={gameFixture({ phase: "move" })} dispatch={dispatch} />);
+
+    await user.selectOptions(screen.getByLabelText("Liikumise tulemus"), "4");
+    await user.click(screen.getByRole("button", { name: "Kinnita liikumine" }));
+
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(dispatch).toHaveBeenCalledWith({ type: "MOVE", spaces: 4 });
+  });
+
+  it("offers only unopened project cards during the event", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    render(
+      <GameBoard
+        game={gameAtEvent({ projects: [activeProject()] })}
+        dispatch={dispatch}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: /Ava objekt Klaasmaja/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Ava objekt Pumplasõlm/ }));
+
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(dispatch).toHaveBeenCalledWith({ type: "OPEN_PROJECT", projectId: "district-pump" });
+  });
+
+  it("supports promises and a labeled return roll only for a stopped contractor", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    const stopped = activePlayer({
+      creditUsed: boundedTrack(60),
+      stopped: true,
+      promises: 2,
+    });
+    render(
+      <GameBoard
+        game={stoppedContractorFixture({ players: [stopped, activePlayer({ id: "player-2", name: "Joonas" })] })}
+        dispatch={dispatch}
+      />,
+    );
+
+    await user.selectOptions(screen.getByLabelText("Marta lubaduste arv"), "1");
+    await user.click(screen.getByRole("button", { name: "Anna Martale lubadused" }));
+    await user.selectOptions(screen.getByLabelText("Marta tagasituleku täring"), "5");
+    await user.click(screen.getByRole("button", { name: "Kinnita Marta tagasitulek" }));
+
+    expect(dispatch).toHaveBeenNthCalledWith(1, { type: "ADD_PROMISES", playerId: "player-1", count: 1 });
+    expect(dispatch).toHaveBeenNthCalledWith(2, { type: "ROLL_RETURN", playerId: "player-1", die: 5 });
+    expect(screen.queryByRole("button", { name: /Fresh Contractor/ })).not.toBeInTheDocument();
+  });
+
+  it("dispatches the manually entered blue and red dice values once", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    render(<GameBoard game={criticalityFixture()} dispatch={dispatch} />);
+
+    await user.selectOptions(screen.getByLabelText("Sinine võimaluse täring"), "5");
+    await user.selectOptions(screen.getByLabelText("Punane riski täring"), "2");
+    await user.click(screen.getByRole("button", { name: "Kinnita kriitilisus" }));
+
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(dispatch).toHaveBeenCalledWith({ type: "ROLL_CRITICALITY", blue: 5, red: 2 });
+  });
+
+  it("allocates one positive payment to an eligible player", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    render(<GameBoard game={paymentWindowFixture()} dispatch={dispatch} />);
+
+    await user.click(screen.getByRole("button", { name: "Suuna makse: Marta" }));
+
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "ALLOCATE_PAYMENT",
+      target: { kind: "player", playerId: "player-1", amount: 10_000 },
+    });
+  });
+
+  it("offers project funding with a positive amount", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    render(
+      <GameBoard
+        game={paymentWindowFixture({ projects: [activeProject()] })}
+        dispatch={dispatch}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Suuna ettemaks: Klaasmaja" }));
+
+    expect(dispatch).toHaveBeenCalledOnce();
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "ALLOCATE_PAYMENT",
+      target: { kind: "project", projectId: "glass-office", amount: 10_000 },
+    });
+  });
+
+  it("offers eligible escape, turn end and snapshot recovery only at turn end", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    const recoverable = gameFixture();
+    render(
+      <GameBoard
+        game={gameFixture({
+          phase: "turn-end",
+          players: [
+            activePlayer({ invoicePaid: 50_000, creditUsed: boundedTrack(0) }),
+            activePlayer({ id: "player-2", name: "Joonas", creditUsed: boundedTrack(10) }),
+          ],
+          lastCompleteTurn: {
+            round: recoverable.round,
+            activePlayerIndex: recoverable.activePlayerIndex,
+            players: recoverable.players,
+            regions: recoverable.regions,
+            projects: recoverable.projects,
+            sharedDebt: recoverable.sharedDebt,
+            phase: recoverable.phase,
+            log: recoverable.log,
+          },
+        })}
+        dispatch={dispatch}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Joonas pääseb süsteemist" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Marta pääseb süsteemist" }));
+    await user.click(screen.getByRole("button", { name: "Lõpeta käik" }));
+    await user.click(screen.getByRole("button", { name: "Taasta käigu algus" }));
+
+    expect(dispatch).toHaveBeenNthCalledWith(1, { type: "ESCAPE_PLAYER", playerId: "player-1" });
+    expect(dispatch).toHaveBeenNthCalledWith(2, { type: "END_TURN" });
+    expect(dispatch).toHaveBeenNthCalledWith(3, { type: "UNDO_TURN" });
+  });
+
+  it("renders a bankruptcy instruction without enabled actions", () => {
+    render(<GameBoard game={bankruptcyFixture()} dispatch={vi.fn()} />);
+
+    expect(screen.getByText("Pankrotivoor")).toBeVisible();
+    expect(screen.getByText("Aseta süsteemi jäänud mängijalauad kaotuse küljele.")).toBeVisible();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+});

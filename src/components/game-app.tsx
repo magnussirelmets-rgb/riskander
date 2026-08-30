@@ -2,6 +2,7 @@
 
 import { useEffect, useReducer } from "react";
 import { GameSetup } from "@/components/game-setup";
+import { GameBoard } from "@/components/game-board";
 import { ParodyNotice } from "@/components/parody-notice";
 import { createGame } from "@/game/create-game";
 import { isValidGameState, loadGame, saveGame } from "@/game/persistence";
@@ -67,17 +68,7 @@ export function GameApp() {
     return <EndScreen heading="Mäng on lõppenud" />;
   }
 
-  const activePlayer = state.game.players[state.game.activePlayerIndex];
-
-  return (
-    <section aria-labelledby="active-game-title">
-      <h2 id="active-game-title">Mäng on pooleli</h2>
-      <p>{state.game.round}. voor</p>
-      <p>{activePlayer ? `${activePlayer.name} kord` : "Aktiivne mängija puudub"}</p>
-      <p>Juhendatud mängulaud lisatakse järgmises etapis.</p>
-      <ParodyNotice compact />
-    </section>
-  );
+  return <GameBoard game={state.game} dispatch={(action) => dispatch({ type: "GAME_ACTION", action })} />;
 }
 
 function EndScreen({ heading }: { heading: string }) {
