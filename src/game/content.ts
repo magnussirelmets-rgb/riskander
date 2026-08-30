@@ -149,6 +149,7 @@ export const BOARD_CONTENT = {
   regionsHeading: "Turupiirkonnad",
   fictionalRegions: "Juhuslik väljamõeldud mänguseis — mitte päris turu kirjeldus.",
   trust: "Usaldus",
+  contractorAvailability: "Töövõtjate saadavus",
   projectsHeading: "Aktiivsed objektid",
   noProjects: "Aktiivseid objekte ei ole.",
   fixedRegion: "Fikseeritud piirkond",

@@ -60,6 +60,10 @@ export function GameApp() {
 
   if (state.game === null) return <GameSetup onStart={startGame} />;
 
+  if (state.game.phase === "escaped") {
+    return <EndScreen heading="Mängija pääses süsteemist" />;
+  }
+
   if (state.game.phase === "bankruptcy") {
     return <EndScreen heading="Mäng lõppes pankrotiga" />;
   }

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { boundedTrack, type GameState } from "@/game/types";
@@ -55,6 +55,19 @@ describe("guided instruction", () => {
     expect(screen.getAllByText("14 päeva arve")).toHaveLength(2);
     expect(screen.getByText("50% ettemaks")).toBeVisible();
     expect(screen.getByText("100% ettemaks")).toBeVisible();
+  });
+
+  it("shows each region's contractor availability modifier in clear copy", () => {
+    render(<GameBoard game={gameFixture()} dispatch={vi.fn()} />);
+
+    const west = screen.getByRole("heading", { name: "Lääs" }).closest("article");
+    const south = screen.getByRole("heading", { name: "Lõuna" }).closest("article");
+
+    expect(west).not.toBeNull();
+    expect(south).not.toBeNull();
+    expect(within(west as HTMLElement).getByText("Töövõtjate saadavus")).toBeVisible();
+    expect(within(west as HTMLElement).getByText("Parem saadavus (+1)")).toBeVisible();
+    expect(within(south as HTMLElement).getByText("Vähem saadavust (−1)")).toBeVisible();
   });
 
   it("renders debt levels with progress semantics and numeric values", () => {

@@ -77,12 +77,22 @@ function Regions({ game }: { game: GameState }) {
             <p>{MARKET_CONDITION_LABELS[region.marketCondition]}</p>
             <dl>
               <div><dt>{BOARD_CONTENT.trust}</dt><dd>{region.trust}%</dd></div>
+              <div>
+                <dt>{BOARD_CONTENT.contractorAvailability}</dt>
+                <dd>{contractorAvailability(region.contractorModifier)}</dd>
+              </div>
             </dl>
           </article>
         ))}
       </div>
     </section>
   );
+}
+
+function contractorAvailability(modifier: number) {
+  if (modifier > 0) return `Parem saadavus (+${modifier})`;
+  if (modifier < 0) return `Vähem saadavust (−${Math.abs(modifier)})`;
+  return "Tavapärane saadavus (0)";
 }
 
 function Projects({ game, regionNames }: { game: GameState; regionNames: Map<RegionId, string> }) {

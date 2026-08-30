@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { saveGame } from "@/game/persistence";
-import { bankruptcyFixture, gameFixture } from "@/test/fixtures";
+import { bankruptcyFixture, escapeFixture, gameFixture } from "@/test/fixtures";
 import { GameApp } from "./game-app";
 
 beforeEach(() => {
@@ -61,6 +61,7 @@ it("creates and persists a game only after valid setup submission", async () => 
 
 describe("terminal routing", () => {
   it.each([
+    [escapeFixture(), "Mängija pääses süsteemist"],
     [bankruptcyFixture(), "Mäng lõppes pankrotiga"],
     [gameFixture({ phase: "complete" }), "Mäng on lõppenud"],
   ] as const)("shows the end screen for %s", async (game, heading) => {
