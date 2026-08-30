@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { boundedTrack } from "./types";
 import { gameFixture } from "@/test/fixtures";
-import { loadGame, restoreLastCompleteTurn, saveGame } from "./persistence";
+import { isValidGameState, loadGame, restoreLastCompleteTurn, saveGame } from "./persistence";
 
 afterEach(() => {
   localStorage.clear();
@@ -36,6 +36,11 @@ it("round-trips a game in a versioned envelope", () => {
     game,
   });
   expect(loadGame(localStorage)).toEqual(game);
+});
+
+it("exposes schema validation for persistence coordinators", () => {
+  expect(isValidGameState(gameFixture())).toBe(true);
+  expect(isValidGameState({ ...gameFixture(), phase: "invented" })).toBe(false);
 });
 
 it("rejects an out-of-bounds branded track without altering the save", () => {

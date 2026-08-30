@@ -104,6 +104,10 @@ const savedGameSchema = z.object({
   game: gameStateSchema,
 }).strict();
 
+export function isValidGameState(value: unknown): value is GameState {
+  return gameStateSchema.safeParse(value).success;
+}
+
 export function saveGame(storage: Storage, game: GameState): void {
   storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, savedAt: new Date().toISOString(), game }));
 }

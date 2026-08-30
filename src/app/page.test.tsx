@@ -1,0 +1,14 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, expect, it } from "vitest";
+import Home from "./page";
+
+beforeEach(() => {
+  localStorage.clear();
+});
+
+it("hosts the guided game coordinator", async () => {
+  render(<Home />);
+
+  expect(screen.getByRole("heading", { name: "RISKander", level: 1 })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Mängu seadistamine" })).toBeVisible();
+});
