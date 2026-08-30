@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RiskDice } from "@/components/risk-dice";
 import { BOARD_CONTENT, PHASE_CONTENT, PROJECTS } from "@/game/content";
 import type { GameAction } from "@/game/reducer";
 import type { DieValue } from "@/game/risk";
@@ -123,23 +124,8 @@ function StoppedPlayerActions({ player, dispatch }: {
 }
 
 function CriticalityAction({ dispatch }: Pick<ActionCardProps, "dispatch">) {
-  const [blue, setBlue] = useState<DieValue>(1);
-  const [red, setRed] = useState<DieValue>(1);
   return (
-    <fieldset className="phase-controls dice-placeholder">
-      <legend>{BOARD_CONTENT.actionHeading}</legend>
-      <div className="die-field die-field--blue">
-        <label htmlFor="blue-die">{BOARD_CONTENT.blueDie}</label>
-        <DieSelect id="blue-die" value={blue} onChange={setBlue} />
-      </div>
-      <div className="die-field die-field--red">
-        <label htmlFor="red-die">{BOARD_CONTENT.redDie}</label>
-        <DieSelect id="red-die" value={red} onChange={setRed} />
-      </div>
-      <button className="primary-action" type="button" onClick={() => dispatch({ type: "ROLL_CRITICALITY", blue, red })}>
-        {BOARD_CONTENT.confirmCriticality}
-      </button>
-    </fieldset>
+    <RiskDice onResolve={({ blue, red }) => dispatch({ type: "ROLL_CRITICALITY", blue, red })} />
   );
 }
 

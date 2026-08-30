@@ -289,8 +289,7 @@ input {
   gap: 0.5rem;
 }
 
-.stopped-controls,
-.dice-placeholder {
+.stopped-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
@@ -298,8 +297,7 @@ input {
   padding: 1rem;
 }
 
-.stopped-controls legend,
-.dice-placeholder legend {
+.stopped-controls legend {
   padding: 0 0.35rem;
   font-family: var(--utility-font);
   font-size: 0.72rem;
@@ -307,23 +305,154 @@ input {
 }
 
 .stopped-controls label,
-.die-field label,
 .phase-controls--inline label {
   color: var(--steel);
   font-size: 0.8rem;
   font-weight: 700;
 }
 
-.die-field {
+.risk-dice {
   display: grid;
-  gap: 0.35rem;
-  border-top: 3px solid var(--opportunity-blue);
-  padding-top: 0.65rem;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  border: 1px solid var(--hairline);
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+  background:
+    linear-gradient(90deg, rgb(40 125 193 / 0.05), transparent 42%, rgb(201 54 63 / 0.05)),
+    var(--paper);
 }
 
-.die-field--red { border-color: var(--signal-red); }
+.risk-dice__mode,
+.risk-dice__reroll {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
 
-.dice-placeholder .primary-action { grid-column: 1 / -1; }
+.risk-dice__mode legend,
+.risk-dice__reroll legend {
+  margin-bottom: 0.45rem;
+  color: var(--steel);
+  font-family: var(--utility-font);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.risk-dice__mode-options,
+.risk-dice__reroll {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+}
+
+.risk-dice__mode-options label,
+.risk-dice__reroll label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.risk-dice__mode-options input,
+.risk-dice__reroll input {
+  min-height: auto;
+  accent-color: var(--opportunity-blue);
+}
+
+.risk-dice__reroll legend { flex-basis: 100%; }
+
+.risk-dice__instruments {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(2.25rem, 8vw, 5.5rem) minmax(0, 1fr);
+  align-items: center;
+}
+
+.risk-dice__instrument {
+  display: grid;
+  min-width: 0;
+  min-height: 9rem;
+  border: 1px solid var(--technical-navy);
+  border-top: 5px solid var(--opportunity-blue);
+  padding: 0.7rem;
+  background: var(--warm-white);
+}
+
+.risk-dice__instrument--red { border-top-color: var(--signal-red); }
+
+.risk-dice__instrument > span,
+.risk-dice__instrument small {
+  color: var(--steel);
+  font-family: var(--utility-font);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.risk-dice__instrument output {
+  align-self: center;
+  justify-self: center;
+  font-family: var(--display-font);
+  font-size: clamp(3.5rem, 9vw, 6.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 0.8;
+}
+
+.risk-dice__instrument small { align-self: end; }
+.risk-dice__instrument--blue small { color: var(--opportunity-blue); }
+.risk-dice__instrument--red small { color: var(--signal-red); text-align: right; }
+
+.risk-dice__air-link {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, var(--opportunity-blue), var(--steel), var(--signal-red));
+}
+
+.risk-dice__air-link::before,
+.risk-dice__air-link::after,
+.risk-dice__air-link i {
+  position: absolute;
+  top: 50%;
+  width: 0.42rem;
+  height: 0.42rem;
+  border: 1px solid var(--steel);
+  background: var(--paper);
+  content: "";
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.risk-dice__air-link::before { left: 15%; }
+.risk-dice__air-link i { left: 50%; }
+.risk-dice__air-link::after { left: 85%; }
+
+.risk-dice__manual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(11rem, auto);
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.risk-dice__field { display: grid; gap: 0.35rem; }
+
+.risk-dice__field label {
+  color: var(--steel);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.risk-dice__roll { width: 100%; }
+
+.risk-dice__announcement {
+  min-height: 1.1rem;
+  margin: 0;
+  color: var(--steel);
+  font-family: var(--utility-font);
+  font-size: 0.72rem;
+}
 
 .future-note,
 .payment-amount,
@@ -662,9 +791,8 @@ progress::-moz-progress-bar { background: var(--opportunity-blue); }
   .airflow-mark { display: none; }
   .phase-controls--inline,
   .stopped-controls,
-  .dice-placeholder,
+  .risk-dice__manual,
   .project-grid { grid-template-columns: 1fr; }
-  .dice-placeholder .primary-action { grid-column: auto; }
   .player-panel__metrics { grid-template-columns: 1fr; }
 }
 

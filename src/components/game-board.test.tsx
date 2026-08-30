@@ -153,14 +153,15 @@ describe("legal phase actions", () => {
     expect(screen.queryByRole("button", { name: /Fresh Contractor/ })).not.toBeInTheDocument();
   });
 
-  it("dispatches the manually entered blue and red dice values once", async () => {
+  it("dispatches one criticality action from the physical dice mode", async () => {
     const user = userEvent.setup();
     const dispatch = vi.fn();
     render(<GameBoard game={criticalityFixture()} dispatch={dispatch} />);
 
-    await user.selectOptions(screen.getByLabelText("Sinine võimaluse täring"), "5");
-    await user.selectOptions(screen.getByLabelText("Punane riski täring"), "2");
-    await user.click(screen.getByRole("button", { name: "Kinnita kriitilisus" }));
+    await user.click(screen.getByRole("radio", { name: "Sisesta füüsiline tulemus" }));
+    await user.selectOptions(screen.getByLabelText("Sinine täring"), "5");
+    await user.selectOptions(screen.getByLabelText("Punane täring"), "2");
+    await user.click(screen.getByRole("button", { name: "Kinnita veeretus" }));
 
     expect(dispatch).toHaveBeenCalledOnce();
     expect(dispatch).toHaveBeenCalledWith({ type: "ROLL_CRITICALITY", blue: 5, red: 2 });
