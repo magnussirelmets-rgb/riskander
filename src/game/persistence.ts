@@ -157,8 +157,8 @@ function validateSpecialEventState(state: {
   if (attempt) {
     const player = state.players.find((candidate) => candidate.id === attempt.playerId && !candidate.escaped);
     if (!player) context.addIssue({ code: "custom", path: ["directPaymentAttempt", "playerId"], message: "Direct-payment player must remain in the system." });
-    if (attempt.status === "awaiting-roll" && (attempt.blue !== null || attempt.red !== null || attempt.rerollUsed)) {
-      context.addIssue({ code: "custom", path: ["directPaymentAttempt"], message: "Awaiting roll cannot contain dice or a used reroll." });
+    if (attempt.status === "awaiting-roll" && (attempt.blue !== null || attempt.red !== null || attempt.rerollUsed || !directRoll)) {
+      context.addIssue({ code: "custom", path: ["directPaymentAttempt"], message: "Awaiting roll requires the direct-payment roll phase without dice or a used reroll." });
     }
     if (attempt.status === "reroll-available" && (attempt.blue === null || attempt.red === null || attempt.rerollUsed || !directRoll)) {
       context.addIssue({ code: "custom", path: ["directPaymentAttempt"], message: "Reroll state requires one established pair." });

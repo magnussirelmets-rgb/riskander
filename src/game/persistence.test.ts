@@ -121,6 +121,28 @@ it("rejects a partial direct-payment phase instead of trusting malformed event s
   expect(loadGame(localStorage)).toBeNull();
 });
 
+it("rejects an awaiting direct-payment roll during confirmation without overwriting the save", () => {
+  const malformed = gameFixture({
+    phase: "direct-payment-confirmation",
+    directPaymentAttempt: {
+      playerId: "player-1",
+      status: "awaiting-roll",
+      blue: null,
+      red: null,
+      rerollUsed: false,
+    },
+  });
+  const corruptSave = JSON.stringify({
+    version: 1,
+    savedAt: "2026-08-29T12:00:00.000Z",
+    game: malformed,
+  });
+  localStorage.setItem("riskander.game.v1", corruptSave);
+
+  expect(loadGame(localStorage)).toBeNull();
+  expect(localStorage.getItem("riskander.game.v1")).toBe(corruptSave);
+});
+
 it("clears only the versioned RISKander save", () => {
   localStorage.setItem("riskander.game.v1", "saved");
   localStorage.setItem("unrelated", "keep");
