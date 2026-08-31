@@ -12,7 +12,10 @@ type DicePair = {
 
 type RiskDiceProps = {
   onResolve(result: DicePair): void;
+  onSingleReroll?(result: DicePair, die: "blue" | "red"): void;
+  initialResult?: DicePair;
   allowSingleDie?: boolean;
+  singleDieOnly?: boolean;
   reducedMotion?: boolean;
 };
 
@@ -24,17 +27,20 @@ const ROLL_DURATION_MS = 600;
 
 export function RiskDice({
   onResolve,
+  onSingleReroll,
+  initialResult,
   allowSingleDie = false,
+  singleDieOnly = false,
   reducedMotion = false,
 }: RiskDiceProps) {
   const systemReducedMotion = useReducedMotion();
   const shouldReduceMotion = reducedMotion || systemReducedMotion === true;
   const [mode, setMode] = useState<DiceMode>("digital");
-  const [manualBlue, setManualBlue] = useState<DieValue>(1);
-  const [manualRed, setManualRed] = useState<DieValue>(1);
-  const [result, setResult] = useState<DicePair | null>(null);
+  const [manualBlue, setManualBlue] = useState<DieValue>(initialResult?.blue ?? 1);
+  const [manualRed, setManualRed] = useState<DieValue>(initialResult?.red ?? 1);
+  const [result, setResult] = useState<DicePair | null>(initialResult ?? null);
   const [announcement, setAnnouncement] = useState("");
-  const [rerollTarget, setRerollTarget] = useState<RerollTarget>("both");
+  const [rerollTarget, setRerollTarget] = useState<RerollTarget>(singleDieOnly ? "blue" : "both");
   const [isResolving, setIsResolving] = useState(false);
   const resolvingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,7 +52,7 @@ export function RiskDice({
   }, []);
 
   const canRerollSingleDie = allowSingleDie && result !== null;
-  const effectiveTarget = canRerollSingleDie ? rerollTarget : "both";
+  const effectiveTarget = canRerollSingleDie ? (singleDieOnly && rerollTarget === "both" ? "blue" : rerollTarget) : "both";
 
   function establish(finalResult: DicePair) {
     timerRef.current = null;
@@ -56,7 +62,11 @@ export function RiskDice({
     setManualBlue(finalResult.blue);
     setManualRed(finalResult.red);
     setAnnouncement(DICE_CONTENT.result(finalResult.blue, finalResult.red));
-    onResolve(finalResult);
+    if (singleDieOnly && effectiveTarget !== "both" && onSingleReroll) {
+      onSingleReroll(finalResult, effectiveTarget);
+    } else {
+      onResolve(finalResult);
+    }
   }
 
   function rollDigitally() {
@@ -142,7 +152,7 @@ export function RiskDice({
       {canRerollSingleDie ? (
         <fieldset className="risk-dice__reroll">
           <legend>{DICE_CONTENT.rerollLegend}</legend>
-          <RerollOption id={`${id}-both`} name={`${id}-reroll`} value="both" label={DICE_CONTENT.rerollBoth} current={rerollTarget} onChange={setRerollTarget} />
+          {!singleDieOnly ? <RerollOption id={`${id}-both`} name={`${id}-reroll`} value="both" label={DICE_CONTENT.rerollBoth} current={rerollTarget} onChange={setRerollTarget} /> : null}
           <RerollOption id={`${id}-blue`} name={`${id}-reroll`} value="blue" label={DICE_CONTENT.rerollBlue} current={rerollTarget} onChange={setRerollTarget} />
           <RerollOption id={`${id}-red`} name={`${id}-reroll`} value="red" label={DICE_CONTENT.rerollRed} current={rerollTarget} onChange={setRerollTarget} />
         </fieldset>

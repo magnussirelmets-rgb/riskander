@@ -71,4 +71,15 @@ describe("terminal routing", () => {
 
     expect(await screen.findByRole("heading", { name: heading })).toBeVisible();
   });
+
+  it("clears the saved game and returns to setup without reloading", async () => {
+    const user = userEvent.setup();
+    saveGame(localStorage, bankruptcyFixture());
+
+    render(<GameApp />);
+    await user.click(await screen.findByRole("button", { name: "Uus mäng" }));
+
+    expect(await screen.findByRole("heading", { name: "Mängu seadistamine" })).toBeVisible();
+    expect(localStorage.getItem("riskander.game.v1")).toBeNull();
+  });
 });

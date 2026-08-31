@@ -14,6 +14,8 @@ export function activePlayer(overrides: Partial<PlayerState> = {}): PlayerState 
     place: null,
     creditLocked: false,
     stopped: false,
+    pendingSupportReroll: false,
+    supportUsedRound: null,
     ...overrides,
   };
 }
@@ -46,6 +48,8 @@ export function gameFixture(overrides: Partial<GameState> = {}): GameState {
     phase: "turn-start",
     log: [],
     lastCompleteTurn: null,
+    happyEndingPayment: null,
+    directPaymentAttempt: null,
     ...overrides,
   };
 }
@@ -81,6 +85,20 @@ export function bankruptcyFixture(overrides: Partial<GameState> = {}): GameState
 export function stoppedContractorFixture(overrides: Partial<GameState> = {}): GameState {
   return gameFixture({
     players: [activePlayer({ creditUsed: boundedTrack(60), stopped: true }), activePlayer({ id: "player-2", name: "Joonas" })],
+    projects: [{
+      id: "glass-office",
+      regionId: "west",
+      name: "Klaasmaja",
+      requiredRoleIds: ["ventilation"],
+      progress: boundedTrack(40),
+      paymentAvailable: 12_000,
+      active: true,
+      returnStatus: "none",
+      returnedContractorId: null,
+      freshContractorStatus: "idle",
+      freshContractorEffectiveTotal: null,
+      happyEndingStatus: "idle",
+    }],
     phase: "event",
     ...overrides,
   });

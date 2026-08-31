@@ -90,6 +90,11 @@ it("clamps risk effects before creating bounded tracks", () => {
       progress: boundedTrack(95),
       paymentAvailable: 0,
       active: true,
+      returnStatus: "none",
+      returnedContractorId: null,
+      freshContractorStatus: "idle",
+      freshContractorEffectiveTotal: null,
+      happyEndingStatus: "idle",
     }],
     sharedDebt: { suppliers: boundedTrack(95), state: boundedTrack(95) },
   });
@@ -128,7 +133,7 @@ it("gives promises to a stopped player and restores work on a qualifying return 
   const next = gameReducer(promised, { type: "ROLL_RETURN", playerId: "player-1", die: 5 });
 
   expect(next.players[0]).toMatchObject({ promises: 2, stopped: false, creditUsed: 70 });
-  expect(next.phase).toBe("turn-end");
+  expect(next.phase).toBe("happy-ending-roll");
 });
 
 it("restores the state captured at the start of a turn", () => {

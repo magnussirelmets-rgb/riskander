@@ -3,9 +3,10 @@
 import { useEffect, useReducer } from "react";
 import { GameSetup } from "@/components/game-setup";
 import { GameBoard } from "@/components/game-board";
+import { EndScreen } from "@/components/end-screen";
 import { ParodyNotice } from "@/components/parody-notice";
 import { createGame } from "@/game/create-game";
-import { isValidGameState, loadGame, saveGame } from "@/game/persistence";
+import { clearGame, isValidGameState, loadGame, saveGame } from "@/game/persistence";
 import { gameReducer, type GameAction } from "@/game/reducer";
 import type { CreateGameInput, GameState } from "@/game/types";
 
@@ -17,6 +18,7 @@ type CoordinatorState = {
 type CoordinatorAction =
   | { type: "HYDRATE"; game: GameState | null }
   | { type: "SET_GAME"; game: GameState }
+  | { type: "CLEAR_GAME" }
   | { type: "GAME_ACTION"; action: GameAction };
 
 const INITIAL_STATE: CoordinatorState = { hydrated: false, game: null };
@@ -27,6 +29,8 @@ function coordinatorReducer(state: CoordinatorState, action: CoordinatorAction):
       return state.hydrated ? state : { hydrated: true, game: action.game };
     case "SET_GAME":
       return { hydrated: true, game: action.game };
+    case "CLEAR_GAME":
+      return { hydrated: true, game: null };
     case "GAME_ACTION":
       return state.game === null ? state : { ...state, game: gameReducer(state.game, action.action) };
   }
@@ -48,6 +52,11 @@ export function GameApp() {
     dispatch({ type: "SET_GAME", game: createGame(input) });
   }
 
+  function restartGame() {
+    clearGame(window.localStorage);
+    dispatch({ type: "CLEAR_GAME" });
+  }
+
   if (!state.hydrated) {
     return (
       <section aria-labelledby="game-loading-title">
@@ -61,26 +70,16 @@ export function GameApp() {
   if (state.game === null) return <GameSetup onStart={startGame} />;
 
   if (state.game.phase === "escaped") {
-    return <EndScreen heading="Mängija pääses süsteemist" />;
+    return <EndScreen game={state.game} onRestart={restartGame} />;
   }
 
   if (state.game.phase === "bankruptcy") {
-    return <EndScreen heading="Mäng lõppes pankrotiga" />;
+    return <EndScreen game={state.game} onRestart={restartGame} />;
   }
 
   if (state.game.phase === "complete") {
-    return <EndScreen heading="Mäng on lõppenud" />;
+    return <EndScreen game={state.game} onRestart={restartGame} />;
   }
 
   return <GameBoard game={state.game} dispatch={(action) => dispatch({ type: "GAME_ACTION", action })} />;
-}
-
-function EndScreen({ heading }: { heading: string }) {
-  return (
-    <section aria-labelledby="end-screen-title">
-      <h2 id="end-screen-title">{heading}</h2>
-      <p>Mänguseis on lõpetatud.</p>
-      <ParodyNotice compact />
-    </section>
-  );
 }

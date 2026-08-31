@@ -22,6 +22,11 @@ function activeProject(): GameState["projects"][number] {
     progress: boundedTrack(40),
     paymentAvailable: 12_000,
     active: true,
+    returnStatus: "none",
+    returnedContractorId: null,
+    freshContractorStatus: "idle",
+    freshContractorEffectiveTotal: null,
+    happyEndingStatus: "idle",
   };
 }
 
@@ -153,6 +158,71 @@ describe("legal phase actions", () => {
     expect(screen.queryByRole("button", { name: /Fresh Contractor/ })).not.toBeInTheDocument();
   });
 
+  it("offers Fresh Contractor only after a failed return and dispatches its die result", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    const project = { ...activeProject(), returnStatus: "failed" as const };
+    render(<GameBoard game={stoppedContractorFixture({ projects: [project] })} dispatch={dispatch} />);
+
+    await user.click(screen.getByRole("button", { name: "Käivita Fresh Contractor™: Klaasmaja" }));
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "TRIGGER_FRESH_CONTRACTOR", projectId: "glass-office" });
+  });
+
+  it("shows the branded fresh-contractor resolver and effective modifier", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    const project = { ...activeProject(), freshContractorStatus: "searching" as const };
+    render(<GameBoard game={gameAtEvent({ projects: [project] })} dispatch={dispatch} />);
+
+    expect(screen.getByText("A breath of fresh air — with a serious smell of bullshit.")).toBeVisible();
+    expect(screen.getByText(/Piirkond \+1, usaldus 0/i)).toBeVisible();
+    await user.selectOptions(screen.getByLabelText("Fresh Contractor™ täring"), "4");
+    await user.click(screen.getByRole("button", { name: "Kinnita uue töövõtja vastus" }));
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "RESOLVE_FRESH_CONTRACTOR", projectId: "glass-office", die: 4 });
+  });
+
+  it("renders the happy-ending roll and two-allocation payment controls", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    const project = { ...activeProject(), returnStatus: "returned" as const, returnedContractorId: "player-1", happyEndingStatus: "ready" as const };
+    const { rerender } = render(<GameBoard game={gameFixture({ phase: "happy-ending-roll", projects: [project] })} dispatch={dispatch} />);
+
+    await user.selectOptions(screen.getByLabelText("Õnneliku lõpu täring"), "6");
+    await user.click(screen.getByRole("button", { name: "Kinnita lõpuveeretus" }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "ROLL_HAPPY_ENDING", projectId: "glass-office", die: 6 });
+
+    rerender(<GameBoard game={gameFixture({
+      phase: "happy-ending-payment",
+      projects: [{ ...project, active: false, progress: boundedTrack(100), happyEndingStatus: "complete" }],
+      happyEndingPayment: { projectId: "glass-office", priorityPlayerId: "player-1", remainingAmount: 20_000, allocationsRemaining: 2 },
+    })} dispatch={dispatch} />);
+    expect(screen.getByText(/Esimene eelis: Marta/i)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Õnneliku lõpu makse: Marta" }));
+    expect(dispatch).toHaveBeenLastCalledWith({ type: "ALLOCATE_HAPPY_ENDING", playerId: "player-1", amount: 10_000 });
+  });
+
+  it("offers the late joker and an escaped player's one legal support choice", async () => {
+    const user = userEvent.setup();
+    const dispatch = vi.fn();
+    render(<GameBoard game={gameAtEvent({
+      round: 8,
+      activePlayerIndex: 1,
+      players: [
+        activePlayer({ id: "player-1", name: "Marta", escaped: true, place: 1, creditLocked: true, invoicePaid: 50_000 }),
+        activePlayer({ id: "player-2", name: "Joonas", roleId: "supplier" }),
+      ],
+    })} dispatch={dispatch} />);
+
+    await user.click(screen.getByRole("button", { name: "Joonas proovib otsetasumise jokkerit" }));
+    await user.click(screen.getByRole("button", { name: "Marta annab Joonasele kordusviske" }));
+
+    expect(dispatch).toHaveBeenNthCalledWith(1, { type: "START_DIRECT_PAYMENT", playerId: "player-2" });
+    expect(dispatch).toHaveBeenNthCalledWith(2, { type: "GRANT_SUPPORT_REROLL", supporterId: "player-1", targetPlayerId: "player-2" });
+    expect(screen.getByText(/Endine koostööpartner jääb uutest kohustustest välja/i)).toBeVisible();
+  });
+
   it("dispatches one criticality action from the physical dice mode", async () => {
     const user = userEvent.setup();
     const dispatch = vi.fn();
@@ -221,6 +291,8 @@ describe("legal phase actions", () => {
             sharedDebt: recoverable.sharedDebt,
             phase: recoverable.phase,
             log: recoverable.log,
+            happyEndingPayment: recoverable.happyEndingPayment,
+            directPaymentAttempt: recoverable.directPaymentAttempt,
           },
         })}
         dispatch={dispatch}

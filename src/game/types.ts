@@ -8,6 +8,10 @@ export type GamePhase =
   | "event"
   | "criticality-roll"
   | "payment-window"
+  | "happy-ending-roll"
+  | "happy-ending-payment"
+  | "direct-payment-roll"
+  | "direct-payment-confirmation"
   | "turn-end"
   | "escaped"
   | "bankruptcy"
@@ -41,6 +45,8 @@ export type PlayerState = {
   place: number | null;
   creditLocked: boolean;
   stopped: boolean;
+  pendingSupportReroll: boolean;
+  supportUsedRound: number | null;
 };
 
 export type RegionState = {
@@ -59,6 +65,32 @@ export type ProjectState = {
   progress: BoundedTrack;
   paymentAvailable: number;
   active: boolean;
+  returnStatus: "none" | "failed" | "returned";
+  returnedContractorId: string | null;
+  freshContractorStatus:
+    | "idle"
+    | "searching"
+    | "refused"
+    | "one-turn-only"
+    | "prepayment-required"
+    | "standard-terms";
+  freshContractorEffectiveTotal: number | null;
+  happyEndingStatus: "idle" | "ready" | "new-question" | "approval-loop" | "partial-payment" | "complete";
+};
+
+export type HappyEndingPayment = {
+  readonly projectId: string;
+  readonly priorityPlayerId: string;
+  remainingAmount: number;
+  allocationsRemaining: 1 | 2;
+};
+
+export type DirectPaymentAttempt = {
+  readonly playerId: string;
+  status: "awaiting-roll" | "reroll-available" | "confirmation";
+  blue: 1 | 2 | 3 | 4 | 5 | 6 | null;
+  red: 1 | 2 | 3 | 4 | 5 | 6 | null;
+  rerollUsed: boolean;
 };
 
 export type SharedDebt = {
@@ -76,6 +108,9 @@ export type GameLogKind =
   | "promises-added"
   | "return-rolled"
   | "fresh-contractor"
+  | "happy-ending"
+  | "direct-payment"
+  | "former-partner-support"
   | "player-escaped"
   | "turn-ended"
   | "rule-warning";
@@ -94,6 +129,8 @@ export type TurnSnapshot = {
   readonly sharedDebt: SharedDebt;
   readonly phase: GamePhase;
   readonly log: GameLogEntry[];
+  readonly happyEndingPayment: HappyEndingPayment | null;
+  readonly directPaymentAttempt: DirectPaymentAttempt | null;
 };
 
 export type GameState = {
@@ -107,6 +144,8 @@ export type GameState = {
   phase: GamePhase;
   log: GameLogEntry[];
   lastCompleteTurn: TurnSnapshot | null;
+  happyEndingPayment: HappyEndingPayment | null;
+  directPaymentAttempt: DirectPaymentAttempt | null;
 };
 
 export type CreateGameInput = {

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { RiskDice } from "@/components/risk-dice";
-import { BOARD_CONTENT, PHASE_CONTENT, PROJECTS } from "@/game/content";
-import type { GameAction } from "@/game/reducer";
+import { BOARD_CONTENT, PHASE_CONTENT, PROJECTS, SPECIAL_EVENT_CONTENT } from "@/game/content";
+import { freshContractorTrustModifier, isDirectPaymentEligible, type GameAction } from "@/game/reducer";
 import type { DieValue } from "@/game/risk";
 import type { GameState } from "@/game/types";
 
@@ -14,6 +14,7 @@ type ActionCardProps = {
 
 const DIE_VALUES: readonly DieValue[] = [1, 2, 3, 4, 5, 6];
 const PAYMENT_AMOUNT = 10_000;
+const currency = new Intl.NumberFormat("et-EE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 export function ActionCard({ game, dispatch }: ActionCardProps) {
   const phase = PHASE_CONTENT[game.phase];
@@ -54,6 +55,14 @@ function PhaseActions({ game, dispatch }: ActionCardProps) {
       return <CriticalityAction dispatch={dispatch} />;
     case "payment-window":
       return <PaymentActions game={game} dispatch={dispatch} />;
+    case "happy-ending-roll":
+      return <HappyEndingRoll game={game} dispatch={dispatch} />;
+    case "happy-ending-payment":
+      return <HappyEndingPaymentActions game={game} dispatch={dispatch} />;
+    case "direct-payment-roll":
+      return <DirectPaymentRoll game={game} dispatch={dispatch} />;
+    case "direct-payment-confirmation":
+      return <button className="primary-action" type="button" onClick={() => dispatch({ type: "CONFIRM_DIRECT_PAYMENT" })}>{SPECIAL_EVENT_CONTENT.directConfirm}</button>;
     case "turn-end":
       return <TurnEndActions game={game} dispatch={dispatch} />;
     case "escaped":
@@ -77,8 +86,13 @@ function MovementAction({ dispatch }: Pick<ActionCardProps, "dispatch">) {
 function EventActions({ game, dispatch }: ActionCardProps) {
   const unopened = PROJECTS.filter((project) => !game.projects.some((active) => active.id === project.id));
   const stopped = game.players.filter((player) => player.stopped && !player.escaped);
+  const searchingProject = game.projects.find((project) => project.active && project.freshContractorStatus === "searching");
+  const failedProjects = game.projects.filter((project) => project.active && project.returnStatus === "failed" && project.freshContractorStatus === "idle");
+  const activePlayer = game.players[game.activePlayerIndex];
+  const supporters = game.players.filter((player) => player.escaped && player.supportUsedRound !== game.round);
   return (
     <div className="phase-controls">
+      {searchingProject ? <FreshContractorResolver game={game} project={searchingProject} dispatch={dispatch} /> : null}
       {unopened.length > 0 ? (
         <div className="control-group">
           {unopened.map((project) => (
@@ -89,8 +103,51 @@ function EventActions({ game, dispatch }: ActionCardProps) {
         </div>
       ) : null}
       {stopped.map((player) => <StoppedPlayerActions key={player.id} player={player} dispatch={dispatch} />)}
-      {stopped.length > 0 ? <p className="future-note">{BOARD_CONTENT.upcomingFreshContractor}</p> : null}
+      {failedProjects.map((project) => (
+        <button key={project.id} type="button" onClick={() => dispatch({ type: "TRIGGER_FRESH_CONTRACTOR", projectId: project.id })}>
+          {SPECIAL_EVENT_CONTENT.freshStart}: {project.name}
+        </button>
+      ))}
+      {activePlayer && !activePlayer.escaped && activePlayer.invoicePaid < activePlayer.invoiceTotal && isDirectPaymentEligible(game) ? (
+        <button type="button" onClick={() => dispatch({ type: "START_DIRECT_PAYMENT", playerId: activePlayer.id })}>
+          {SPECIAL_EVENT_CONTENT.directStart(activePlayer.name)}
+        </button>
+      ) : null}
+      {supporters.length > 0 ? <p>{SPECIAL_EVENT_CONTENT.supportNote}</p> : null}
+      {supporters.map((supporter) => (
+        <div className="control-group" key={supporter.id}>
+          {game.players.filter((player) => !player.escaped && !player.pendingSupportReroll).map((target) => (
+            <button key={target.id} type="button" onClick={() => dispatch({ type: "GRANT_SUPPORT_REROLL", supporterId: supporter.id, targetPlayerId: target.id })}>
+              {SPECIAL_EVENT_CONTENT.supportReroll(supporter.name, target.name)}
+            </button>
+          ))}
+          {game.regions.map((region) => (
+            <button key={region.id} type="button" onClick={() => dispatch({ type: "GRANT_SUPPORT_TRUST", supporterId: supporter.id, regionId: region.id })}>
+              {SPECIAL_EVENT_CONTENT.supportTrust(supporter.name, region.name)}
+            </button>
+          ))}
+        </div>
+      ))}
     </div>
+  );
+}
+
+function FreshContractorResolver({ game, project, dispatch }: ActionCardProps & { project: GameState["projects"][number] }) {
+  const [die, setDie] = useState<DieValue>(1);
+  const region = game.regions.find((candidate) => candidate.id === project.regionId);
+  if (!region) return null;
+  const trustModifier = freshContractorTrustModifier(region.trust);
+  return (
+    <fieldset className="stopped-controls">
+      <legend>Fresh Contractor™ · {project.name}</legend>
+      <p>{SPECIAL_EVENT_CONTENT.freshContractorLine}</p>
+      <p>{SPECIAL_EVENT_CONTENT.freshModifier(region.contractorModifier, trustModifier)}</p>
+      <label htmlFor={`fresh-${project.id}`}>{SPECIAL_EVENT_CONTENT.freshDieLabel}</label>
+      <DieSelect id={`fresh-${project.id}`} value={die} onChange={setDie} />
+      <button type="button" onClick={() => dispatch({ type: "RESOLVE_FRESH_CONTRACTOR", projectId: project.id, die })}>
+        {SPECIAL_EVENT_CONTENT.freshConfirm}
+      </button>
+    </fieldset>
   );
 }
 
@@ -155,6 +212,56 @@ function PaymentActions({ game, dispatch }: ActionCardProps) {
       </div>
     </div>
   );
+}
+
+function HappyEndingRoll({ game, dispatch }: ActionCardProps) {
+  const [die, setDie] = useState<DieValue>(1);
+  const project = game.projects.find((candidate) => candidate.happyEndingStatus === "ready");
+  if (!project) return null;
+  return (
+    <div className="phase-controls phase-controls--inline">
+      <label htmlFor={`happy-ending-${project.id}`}>{SPECIAL_EVENT_CONTENT.happyDieLabel}</label>
+      <DieSelect id={`happy-ending-${project.id}`} value={die} onChange={setDie} />
+      <button type="button" onClick={() => dispatch({ type: "ROLL_HAPPY_ENDING", projectId: project.id, die })}>{SPECIAL_EVENT_CONTENT.happyConfirm}</button>
+    </div>
+  );
+}
+
+function HappyEndingPaymentActions({ game, dispatch }: ActionCardProps) {
+  const payment = game.happyEndingPayment;
+  if (!payment) return null;
+  const priority = game.players.find((player) => player.id === payment.priorityPlayerId);
+  const eligible = game.players.filter((player) => !player.escaped && player.invoicePaid < player.invoiceTotal);
+  return (
+    <div className="phase-controls">
+      {priority ? <p>{SPECIAL_EVENT_CONTENT.happyPriority(priority.name)}</p> : null}
+      <p>{SPECIAL_EVENT_CONTENT.happyPot(currency.format(payment.remainingAmount), payment.allocationsRemaining)}</p>
+      <div className="control-group">
+        {eligible.map((player) => (
+          <button key={player.id} type="button" onClick={() => dispatch({ type: "ALLOCATE_HAPPY_ENDING", playerId: player.id, amount: PAYMENT_AMOUNT })}>
+            {SPECIAL_EVENT_CONTENT.happyPayment(player.name)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DirectPaymentRoll({ game, dispatch }: ActionCardProps) {
+  const attempt = game.directPaymentAttempt;
+  if (!attempt) return null;
+  if (attempt.status === "reroll-available" && attempt.blue !== null && attempt.red !== null) {
+    return (
+      <RiskDice
+        initialResult={{ blue: attempt.blue, red: attempt.red }}
+        allowSingleDie
+        singleDieOnly
+        onResolve={() => undefined}
+        onSingleReroll={(result, die) => dispatch({ type: "REROLL_DIRECT_PAYMENT", die, value: result[die] })}
+      />
+    );
+  }
+  return <RiskDice onResolve={({ blue, red }) => dispatch({ type: "ROLL_DIRECT_PAYMENT", blue, red })} />;
 }
 
 function TurnEndActions({ game, dispatch }: ActionCardProps) {

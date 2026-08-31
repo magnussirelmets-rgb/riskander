@@ -41,6 +41,8 @@ export function createGame(input: CreateGameInput, random: RandomSource = system
         place: null,
         creditLocked: false,
         stopped: false,
+        pendingSupportReroll: false,
+        supportUsedRound: null,
       };
     }),
     regions: REGIONS.map((region) => ({
@@ -55,6 +57,8 @@ export function createGame(input: CreateGameInput, random: RandomSource = system
     phase: "turn-start",
     log: [{ kind: "game-created", message: "RISKanderi mäng algas." }],
     lastCompleteTurn: null,
+    happyEndingPayment: null,
+    directPaymentAttempt: null,
   };
 }
 

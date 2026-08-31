@@ -106,4 +106,30 @@ describe("RiskDice", () => {
     expect(onResolve).toHaveBeenNthCalledWith(1, { blue: 1, red: 6 });
     expect(onResolve).toHaveBeenNthCalledWith(2, { blue: 4, red: 6 });
   });
+
+  it("uses an established pair for one single-die-only reroll", async () => {
+    const user = userEvent.setup();
+    const onResolve = vi.fn();
+    const onSingleReroll = vi.fn();
+    render(
+      <RiskDice
+        onResolve={onResolve}
+        onSingleReroll={onSingleReroll}
+        initialResult={{ blue: 6, red: 2 }}
+        allowSingleDie
+        singleDieOnly
+        reducedMotion
+      />,
+    );
+
+    expect(screen.queryByRole("radio", { name: "Veereta mõlemad" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "Veereta ainult punane" }));
+    await user.click(screen.getByRole("radio", { name: "Sisesta füüsiline tulemus" }));
+    await user.selectOptions(screen.getByLabelText("Punane täring"), "6");
+    await user.click(screen.getByRole("button", { name: "Kinnita veeretus" }));
+
+    expect(onResolve).not.toHaveBeenCalled();
+    expect(onSingleReroll).toHaveBeenCalledOnce();
+    expect(onSingleReroll).toHaveBeenCalledWith({ blue: 6, red: 6 }, "red");
+  });
 });

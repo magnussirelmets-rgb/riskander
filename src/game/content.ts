@@ -1,4 +1,4 @@
-import type { GamePhase, MarketCondition, RegionId, RoleId } from "./types";
+import type { GamePhase, MarketCondition, ProjectState, RegionId, RoleId } from "./types";
 
 export const PARODY_NOTICE =
   "RISKander on satiiriline väljamõeldud projekt ega ole Recander OÜ ametlik mäng ega veebileht.";
@@ -102,6 +102,30 @@ export const PHASE_CONTENT: Record<GamePhase, PhaseContent> = {
     instruction: "Vali üks arve või aktiivse objekti ettemaks. Tavavoorus jätkub raha ühele kohustusele.",
     physicalInstruction: "Liiguta maksemarker valitud arvele või objekti ettemaksu väljale.",
   },
+  "happy-ending-roll": {
+    code: "S-06",
+    title: "Õnneliku lõpu veeretus",
+    instruction: "Veereta ühe täringuga, kas objekt saab uue küsimuse, kinnitusringi, osalise makse või Õnneliku lõpu.",
+    physicalInstruction: "Veereta sinist täringut ja jäta tagasitulnud töövõtja marker objekti kõrvale.",
+  },
+  "happy-ending-payment": {
+    code: "S-07",
+    title: "Õnneliku lõpu maksepott",
+    instruction: "Jaota maksepott kuni kahe arve vahel. Tagasitulnud töövõtjal on esimese sobiva makse eelis.",
+    physicalInstruction: "Aseta kaks maksemarkerit objekti kõrvale ja liiguta neid jaotuse järjekorras.",
+  },
+  "direct-payment-roll": {
+    code: "J-66",
+    title: "Kolmepoolse otsetasumise jokker",
+    instruction: "Topeltkuus avab otsetasumise kinnituse. Kolm lubadust või Endise koostööpartneri abi annab ühe täringu kordusviske.",
+    physicalInstruction: "Aseta Special Power kaart mängija põhiarve kõrvale ja veereta punast ning sinist täringut.",
+  },
+  "direct-payment-confirmation": {
+    code: "J-67",
+    title: "Kinnita otsetasumine",
+    instruction: "Põhiarve liigub otse tasumisele. Tarnijakrediit jääb eraldi taastada.",
+    physicalInstruction: "Liiguta põhiarve marker tasutud väljale; krediidimarkerit ära liiguta.",
+  },
   "turn-end": {
     code: "K-06",
     title: "Sulge käik",
@@ -175,6 +199,48 @@ export const BOARD_CONTENT = {
   endTurn: "Lõpeta käik",
   undoTurn: "Taasta käigu algus",
   upcomingFreshContractor: "Fresh Contractor™ avaneb järgmises reeglietapis; selles vaates ei saa seda veel käivitada.",
+  freshContractor: "Fresh Contractor™",
+} as const;
+
+export const FRESH_CONTRACTOR_LABELS: Record<ProjectState["freshContractorStatus"], string> = {
+  idle: "Ootel",
+  searching: "Otsing käib",
+  refused: "Keeldus",
+  "one-turn-only": "Üheks käiguks",
+  "prepayment-required": "Nõuab ettemaksu",
+  "standard-terms": "Tavatingimused",
+};
+
+export const SPECIAL_EVENT_CONTENT = {
+  freshContractorLine: "A breath of fresh air — with a serious smell of bullshit.",
+  freshDieLabel: "Fresh Contractor™ täring",
+  freshConfirm: "Kinnita uue töövõtja vastus",
+  freshStart: "Käivita Fresh Contractor™",
+  freshModifier: (region: number, trust: number) => `Piirkond ${region > 0 ? "+" : ""}${region}, usaldus ${trust > 0 ? "+" : ""}${trust}.`,
+  happyDieLabel: "Õnneliku lõpu täring",
+  happyConfirm: "Kinnita lõpuveeretus",
+  happyPriority: (name: string) => `Esimene eelis: ${name}`,
+  happyPayment: (name: string) => `Õnneliku lõpu makse: ${name}`,
+  happyPot: (amount: string, allocations: number) => `${amount} · jaotusi alles ${allocations}`,
+  directStart: (name: string) => `${name} proovib otsetasumise jokkerit`,
+  directConfirm: "Kinnita otsetasumine",
+  supportNote: "Endine koostööpartner jääb uutest kohustustest välja ja saab kord voorus valida ühe abi.",
+  supportReroll: (supporter: string, target: string) => `${supporter} annab ${target.endsWith("s") ? `${target.slice(0, -1)}sele` : `${target}le`} kordusviske`,
+  supportTrust: (supporter: string, region: string) => `${supporter} lisab ${region} piirkonnale usaldusmarkeri`,
+} as const;
+
+export const END_SCREEN_CONTENT = {
+  escapedHeading: "Mängija pääses süsteemist",
+  bankruptcyHeading: "Mäng lõppes pankrotiga",
+  completeHeading: "Mäng on lõppenud",
+  escapedList: "Pääsenud",
+  remainingList: "Süsteemi jäänud",
+  retreat: "Väljamõeldud RISKanderi juht viibib strateegilisel mereretriidil — suund kolme tuule poole.",
+  newGame: "Uus mäng",
+  share: "Jaga kokkuvõtet",
+  shared: "Kokkuvõte jagatud.",
+  shareFailed: "Kokkuvõtte jagamine ei õnnestunud.",
+  shareTitle: "RISKanderi mängu kokkuvõte",
 } as const;
 
 export const DICE_CONTENT = {

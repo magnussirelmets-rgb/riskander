@@ -2,7 +2,7 @@ import { ActionCard } from "@/components/action-card";
 import { EconomyTracks } from "@/components/economy-tracks";
 import { ParodyNotice } from "@/components/parody-notice";
 import { PlayerPanel } from "@/components/player-panel";
-import { BOARD_CONTENT, MARKET_CONDITION_LABELS, ROLES } from "@/game/content";
+import { BOARD_CONTENT, FRESH_CONTRACTOR_LABELS, MARKET_CONDITION_LABELS, ROLES } from "@/game/content";
 import type { GameAction } from "@/game/reducer";
 import type { GameState, RegionId } from "@/game/types";
 
@@ -112,6 +112,9 @@ function Projects({ game, regionNames }: { game: GameState; regionNames: Map<Reg
                 <div><dt>{BOARD_CONTENT.fixedRegion}</dt><dd>{regionNames.get(project.regionId)}</dd></div>
                 <div><dt>{BOARD_CONTENT.progress}</dt><dd>{project.progress}%</dd></div>
                 <div><dt>{BOARD_CONTENT.paymentAvailable}</dt><dd>{currency.format(project.paymentAvailable)}</dd></div>
+                {project.freshContractorStatus !== "idle" ? (
+                  <div><dt>{BOARD_CONTENT.freshContractor}</dt><dd>{FRESH_CONTRACTOR_LABELS[project.freshContractorStatus]}{project.freshContractorEffectiveTotal === null ? "" : ` (${project.freshContractorEffectiveTotal})`}</dd></div>
+                ) : null}
                 <div>
                   <dt>{BOARD_CONTENT.roles}</dt>
                   <dd>{project.requiredRoleIds.map((roleId) => ROLES.find((role) => role.id === roleId)?.name).join(", ")}</dd>
