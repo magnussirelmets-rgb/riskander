@@ -39,6 +39,30 @@ it("allocates one payment target per ordinary window", () => {
   expect(next.phase).toBe("turn-end");
 });
 
+it("creates an opportunity payment pot in euros", () => {
+  const fixture = criticalityFixture({
+    projects: [{
+      id: "glass-office",
+      regionId: "west",
+      name: "Klaasmaja",
+      requiredRoleIds: ["ventilation"],
+      progress: boundedTrack(0),
+      paymentAvailable: 0,
+      active: true,
+      returnStatus: "none",
+      returnedContractorId: null,
+      freshContractorStatus: "idle",
+      freshContractorEffectiveTotal: null,
+      happyEndingStatus: "idle",
+    }],
+  });
+
+  const next = gameReducer(fixture, { type: "ROLL_CRITICALITY", blue: 6, red: 1 });
+
+  expect(next.projects[0]!.paymentAvailable).toBe(20_000);
+  expect(next.phase).toBe("payment-window");
+});
+
 it("escapes after the final ordinary payment restores invoice and credit", () => {
   const fixture = paymentWindowFixture({
     players: [

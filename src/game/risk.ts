@@ -15,14 +15,14 @@ export type RiskOutcome = {
 
 const OUTCOMES = {
   opportunity: {
-    paymentDelta: 20,
+    paymentDelta: 20_000,
     supplierDebtDelta: -10,
     stateDebtDelta: -5,
     creditDelta: -10,
     progressDelta: 20,
   },
   condition: {
-    paymentDelta: 10,
+    paymentDelta: 10_000,
     supplierDebtDelta: 0,
     stateDebtDelta: 5,
     creditDelta: 5,
@@ -36,7 +36,7 @@ const OUTCOMES = {
     progressDelta: 0,
   },
   "happy-ending": {
-    paymentDelta: 40,
+    paymentDelta: 40_000,
     supplierDebtDelta: -20,
     stateDebtDelta: -10,
     creditDelta: -20,

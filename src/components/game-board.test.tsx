@@ -90,6 +90,19 @@ describe("guided instruction", () => {
     expect(screen.getByText("64%")).toBeVisible();
     expect(screen.getByText("79%")).toBeVisible();
   });
+
+  it("renders a payment pot as euro currency", () => {
+    render(
+      <GameBoard
+        game={paymentWindowFixture({ projects: [{ ...activeProject(), paymentAvailable: 20_000 }] })}
+        dispatch={vi.fn()}
+      />,
+    );
+
+    const project = screen.getByRole("heading", { name: "Klaasmaja" }).closest("article");
+    expect(project).not.toBeNull();
+    expect(within(project as HTMLElement).getByText(/20\s?000\s?€/)).toBeVisible();
+  });
 });
 
 describe("legal phase actions", () => {
