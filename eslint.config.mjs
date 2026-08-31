@@ -3,5 +3,5 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 
 export default defineConfig([
   ...nextVitals,
-  globalIgnores([".next/**", "coverage/**", "playwright-report/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", ".worktrees/**", "coverage/**", "playwright-report/**", "next-env.d.ts"]),
 ]);
