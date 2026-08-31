@@ -7,7 +7,7 @@ export default function Home() {
       <header className="brand-lockup">
         <h1 aria-label="RISKander">
           <Image
-            alt="RISKander — A breath of fresh air"
+            alt="RISKander — circular airflows around a plate heat exchanger"
             className="brand-lockup__logo"
             height={260}
             priority

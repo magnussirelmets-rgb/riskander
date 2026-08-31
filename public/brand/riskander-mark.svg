@@ -1,23 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
   <title id="title">RISKander symbol</title>
-  <desc id="desc">Blue opportunity and red risk airflows cross a technical pressure junction.</desc>
+  <desc id="desc">Blue and red circular airflows surround a plate heat exchanger.</desc>
   <defs>
-    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <pattern id="risk-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <rect width="8" height="8" fill="#c9363f"/>
       <rect width="2" height="8" fill="#fffdf8" opacity=".32"/>
     </pattern>
-    <marker id="blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+    <marker id="blue-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="3.2" markerHeight="3.2" orient="auto">
       <path d="M1 1 11 6 1 11Z" fill="#287dc1"/>
     </marker>
-    <marker id="red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+    <marker id="red-arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="3.2" markerHeight="3.2" orient="auto">
       <path d="M1 1 11 6 1 11Z" fill="#c9363f"/>
     </marker>
   </defs>
-  <path d="M21 69C78 18 143 26 226 78" fill="none" stroke="#287dc1" stroke-width="24" stroke-linecap="square" marker-end="url(#blue)"/>
-  <path d="M21 187C83 237 155 225 226 169" fill="none" stroke="url(#hatch)" stroke-width="24" stroke-linecap="square" marker-end="url(#red)"/>
-  <path d="M42 128H214" fill="none" stroke="#60748a" stroke-width="4" stroke-dasharray="12 8"/>
-  <path d="M128 57V199" stroke="#10233f" stroke-width="8"/>
-  <path d="m128 78 50 50-50 50-50-50Z" fill="#10233f"/>
-  <path d="m128 101 27 27-27 27-27-27Z" fill="#fffdf8" stroke="#60748a" stroke-width="3"/>
-  <path d="M114 128h28M128 114v28" stroke="#10233f" stroke-width="5"/>
+  <g data-part="circular-airflow" fill="none" stroke-width="20" stroke-linecap="round">
+    <path d="M42 156C18 116 33 70 68 42 109 10 166 18 201 53" stroke="#287dc1" marker-end="url(#blue-arrow)"/>
+    <path d="M214 100C238 141 223 187 187 214 147 245 90 237 55 202" stroke="url(#risk-hatch)" marker-end="url(#red-arrow)"/>
+  </g>
+  <g data-part="plate-heat-exchanger">
+    <rect x="83" y="83" width="90" height="90" rx="3" fill="#fffdf8" stroke="#10233f" stroke-width="7"/>
+    <path d="M88 88h80l-40 40Z" fill="#287dc1" opacity=".18"/>
+    <path d="M88 168h80l-40-40Z" fill="#c9363f" opacity=".18"/>
+    <path d="m89 89 78 78M167 89l-78 78" fill="none" stroke="#10233f" stroke-width="5"/>
+    <path d="m101 89 66 66M89 101l66 66M155 89l-66 66M167 101l-66 66" fill="none" stroke="#60748a" stroke-width="2" opacity=".72"/>
+  </g>
 </svg>
