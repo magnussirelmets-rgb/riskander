@@ -12,7 +12,7 @@ it("hosts the guided game coordinator", async () => {
   expect(screen.getByRole("heading", { name: "RISKander", level: 1 })).toBeVisible();
   expect(
     screen.getByRole("img", {
-      name: "RISKander — circular airflows around a plate heat exchanger",
+      name: "RISKander — circular airflows around a diamond-shaped plate heat exchanger",
     }),
   ).toHaveAttribute("src", expect.stringContaining("/brand/riskander-logo.svg"));
   expect(await screen.findByRole("heading", { name: "Mängu seadistamine" })).toBeVisible();

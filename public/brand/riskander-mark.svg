@@ -17,7 +17,7 @@
     <path d="M42 156C18 116 33 70 68 42 109 10 166 18 201 53" stroke="#287dc1" marker-end="url(#blue-arrow)"/>
     <path d="M214 100C238 141 223 187 187 214 147 245 90 237 55 202" stroke="url(#risk-hatch)" marker-end="url(#red-arrow)"/>
   </g>
-  <g data-part="plate-heat-exchanger">
+  <g data-part="plate-heat-exchanger" transform="rotate(45 128 128)">
     <rect x="83" y="83" width="90" height="90" rx="3" fill="#fffdf8" stroke="#10233f" stroke-width="7"/>
     <path d="M88 88h80l-40 40Z" fill="#287dc1" opacity=".18"/>
     <path d="M88 168h80l-40-40Z" fill="#c9363f" opacity=".18"/>
