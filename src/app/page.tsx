@@ -1,10 +1,23 @@
+import Image from "next/image";
 import { GameApp } from "@/components/game-app";
 
 export default function Home() {
   return (
     <main>
-      <h1>RISKander</h1>
-      <p>Juhendatud lauamäng riskide kaardistamiseks.</p>
+      <header className="brand-lockup">
+        <h1 aria-label="RISKander">
+          <Image
+            alt="RISKander — A breath of fresh air"
+            className="brand-lockup__logo"
+            height={260}
+            priority
+            src="/brand/riskander-logo.svg"
+            unoptimized
+            width={920}
+          />
+        </h1>
+        <p>Juhendatud lauamäng riskide kaardistamiseks.</p>
+      </header>
       <GameApp />
     </main>
   );

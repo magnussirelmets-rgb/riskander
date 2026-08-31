@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">RISKander symbol</title>
+  <desc id="desc">Blue opportunity and red risk airflows cross a technical pressure junction.</desc>
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#c9363f"/>
+      <rect width="2" height="8" fill="#fffdf8" opacity=".32"/>
+    </pattern>
+    <marker id="blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 1 11 6 1 11Z" fill="#287dc1"/>
+    </marker>
+    <marker id="red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 1 11 6 1 11Z" fill="#c9363f"/>
+    </marker>
+  </defs>
+  <path d="M21 69C78 18 143 26 226 78" fill="none" stroke="#287dc1" stroke-width="24" stroke-linecap="square" marker-end="url(#blue)"/>
+  <path d="M21 187C83 237 155 225 226 169" fill="none" stroke="url(#hatch)" stroke-width="24" stroke-linecap="square" marker-end="url(#red)"/>
+  <path d="M42 128H214" fill="none" stroke="#60748a" stroke-width="4" stroke-dasharray="12 8"/>
+  <path d="M128 57V199" stroke="#10233f" stroke-width="8"/>
+  <path d="m128 78 50 50-50 50-50-50Z" fill="#10233f"/>
+  <path d="m128 101 27 27-27 27-27-27Z" fill="#fffdf8" stroke="#60748a" stroke-width="3"/>
+  <path d="M114 128h28M128 114v28" stroke="#10233f" stroke-width="5"/>
+</svg>

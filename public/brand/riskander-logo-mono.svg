@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" role="img" aria-labelledby="title desc">
+  <title id="title">RISKander monochrome logo</title>
+  <desc id="desc">Monochrome technical RISKander wordmark and pressure-junction symbol.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 1 11 6 1 11Z" fill="#10233f"/>
+    </marker>
+  </defs>
+  <g transform="translate(16 14)" fill="none" stroke="#10233f">
+    <path d="M16 67C69 21 128 27 201 72" stroke-width="21" stroke-linecap="square" marker-end="url(#arrow)"/>
+    <path d="M16 173C76 218 143 211 202 162" stroke-width="21" stroke-linecap="square" marker-end="url(#arrow)"/>
+    <path d="M40 118H190" stroke-width="4" stroke-dasharray="12 8"/>
+    <path d="M112 55V181" stroke-width="7"/>
+    <path d="m112 77 43 43-43 43-43-43Z" fill="#10233f" stroke="none"/>
+    <path d="m112 96 24 24-24 24-24-24Z" fill="#fff" stroke-width="3"/>
+    <path d="M100 120h24M112 108v24" stroke-width="4"/>
+  </g>
+  <g transform="translate(254 36)" fill="#10233f">
+    <text y="116" font-family="Arial Narrow, Aptos Narrow, Roboto Condensed, Arial, sans-serif" font-size="112" font-weight="900" letter-spacing="-6">RISKander</text>
+    <path d="M5 141H636" stroke="#10233f" stroke-width="2"/>
+    <text x="6" y="180" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" letter-spacing="4">A BREATH OF FRESH AIR</text>
+  </g>
+</svg>

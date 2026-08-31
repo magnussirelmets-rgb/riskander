@@ -57,7 +57,23 @@ h1 {
   text-transform: uppercase;
 }
 
-main > p {
+.brand-lockup {
+  display: grid;
+  gap: 0.35rem;
+  width: min(100%, 58rem);
+  padding-block: 0.5rem 1rem;
+}
+
+.brand-lockup h1 { width: 100%; }
+
+.brand-lockup__logo {
+  display: block;
+  width: min(100%, 57.5rem);
+  height: auto;
+}
+
+.brand-lockup > p {
+  margin-left: clamp(0rem, 28vw, 15.9rem);
   color: var(--steel);
   font-family: var(--utility-font);
   font-size: 0.75rem;

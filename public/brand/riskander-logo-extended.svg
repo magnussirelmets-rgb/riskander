@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 286" role="img" aria-labelledby="title desc">
+  <title id="title">RISKander — A breath of fresh air, with a serious smell of bullshit</title>
+  <desc id="desc">Extended satirical RISKander game logo with opportunity and risk airflows crossing a pressure junction.</desc>
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#c9363f"/>
+      <rect width="2" height="8" fill="#fffdf8" opacity=".32"/>
+    </pattern>
+    <marker id="blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 11 6 1 11Z" fill="#287dc1"/></marker>
+    <marker id="red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 11 6 1 11Z" fill="#c9363f"/></marker>
+  </defs>
+  <g transform="translate(16 20)">
+    <path d="M16 67C69 21 128 27 201 72" fill="none" stroke="#287dc1" stroke-width="21" marker-end="url(#blue)"/>
+    <path d="M16 173C76 218 143 211 202 162" fill="none" stroke="url(#hatch)" stroke-width="21" marker-end="url(#red)"/>
+    <path d="M40 118H190" stroke="#60748a" stroke-width="4" stroke-dasharray="12 8"/>
+    <path d="M112 55V181" stroke="#10233f" stroke-width="7"/>
+    <path d="m112 77 43 43-43 43-43-43Z" fill="#10233f"/>
+    <path d="m112 96 24 24-24 24-24-24Z" fill="#fffdf8" stroke="#60748a" stroke-width="3"/>
+  </g>
+  <g transform="translate(254 36)">
+    <text y="116" font-family="Arial Narrow, Aptos Narrow, Roboto Condensed, Arial, sans-serif" font-size="112" font-weight="900" letter-spacing="-6"><tspan fill="#c9363f">RISK</tspan><tspan fill="#10233f">ander</tspan></text>
+    <path d="M5 141H636" stroke="#10233f" stroke-width="2"/>
+    <text x="6" y="180" fill="#60748a" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" letter-spacing="4">A BREATH OF FRESH AIR</text>
+    <text x="7" y="214" fill="#c9363f" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15" font-weight="800" letter-spacing="1.8">WITH A SERIOUS SMELL OF BULLSHIT.</text>
+  </g>
+</svg>
