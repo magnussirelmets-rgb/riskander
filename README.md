@@ -23,7 +23,7 @@ npm run test:e2e
 npm run build -- --webpack
 ```
 
-The Playwright suite launches the local app and covers a two-player guided journey at desktop and mobile viewports. It assumes a compatible local Chrome installation; run `npx playwright install chromium` if a browser is not already available.
+The Playwright suite launches the local app in Playwright's bundled Chromium and covers a two-player guided journey at desktop and mobile viewports. Before the first browser run, install that browser with `npx playwright install chromium`.
 
 ## Table playtest kit
 
